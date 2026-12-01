@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Explore la Belgique physique — Jeu éducatif &amp; suivi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker style tokens */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --secondary-container: #ebe1f7;
+      --tertiary: #0096cc;
+      --tertiary-container: #d8f1fb;
+      --error: #c53030;
+      --on-error: #ffffff;
+      --error-container: #fde8e8;
+
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 26px rgb(124 82 170 / 0.3);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 2. Shared semantic, map & foundation tokens */
+      --positive: #157f4b;
+      --positive-container: #def6e9;
+      --warning: #b35900;
+      --warning-container: #fff0db;
+      --focus: #c2207f;
+      --focus-ring: 0 0 0 3px rgb(194 32 127 / 0.28);
+
+      /* Cartography tokens */
+      --map-sea: #d4effa;
+      --map-neighbor: #f2e8f2;
+      --map-basse: #cbead6;
+      --map-moyenne: #fbe5b7;
+      --map-haute: #f3c4a7;
+      --map-river-escaut: #0077aa;
+      --map-river-meuse: #7c52aa;
+      --map-river-yser: #c2207f;
+      --map-river-affluent: #499cc0;
+      --map-peak: #c2207f;
+
+      /* Type scale (Focused Tool / Dashboard) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.025rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 400ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .display {
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    h2 {
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+    .card-sky { box-shadow: var(--shadow-sky); }
+    .card-grape { box-shadow: var(--shadow-grape); }
+    .card-lg { border-radius: var(--rounded-lg); }
+
+    /* Hero Masthead */
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 320px;
+    }
+    .hero-subtitle {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 58ch;
+    }
+    .hero-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    /* Segmented Pill Navigation */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+    }
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out),
+                  transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      transform: var(--pop-scale);
+    }
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Player Pill Badge */
+    .player-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--secondary-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .player-pill button {
+      appearance: none;
+      border: 0;
+      background: var(--surface-container-low);
+      color: var(--secondary);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+      min-height: 32px;
+      transition: transform var(--dur-short) var(--ease-bounce);
+    }
+    .player-pill button:hover { transform: var(--pop-scale); }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--body-size);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover:not(:disabled) { box-shadow: var(--shadow-grape-deep); }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      box-shadow: none;
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: 2px solid var(--secondary);
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tag-positive {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding-left: var(--space-sm);
+    }
+    input[type="text"],
+    input[type="search"],
+    select {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 46px;
+      width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-in-out),
+                  box-shadow var(--dur-micro) var(--ease-in-out),
+                  background-color var(--dur-micro) var(--ease-in-out);
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: var(--focus-ring);
+    }
+    .field-error {
+      color: var(--error);
+      font-weight: 600;
+      font-size: 0.875rem;
+      background: var(--error-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      display: none;
+    }
+    .field-error.is-visible { display: inline-flex; align-items: center; gap: var(--space-sm); }
+
+    /* Views */
+    .view-section { display: none; }
+    .view-section.is-active {
+      display: grid;
+      gap: var(--space-lg);
+      animation: popIn var(--dur-long) var(--ease-out);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Registration Screen Layout */
+    .register-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .missions-preview {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .mission-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .mission-num {
+      flex: 0 0 36px;
+      height: 36px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mission-item:nth-child(2) .mission-num { background: var(--secondary); }
+    .mission-item:nth-child(3) .mission-num { background: var(--tertiary); color: var(--on-surface); }
+    .mission-item:nth-child(4) .mission-num { background: var(--data-4); color: var(--on-primary); }
+
+    /* Game Play HUD */
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .progress-wrap {
+      flex: 1 1 260px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .progress-track {
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .hud-stat-pill {
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: 0.925rem;
+    }
+
+    /* Question Stage */
+    .question-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .question-layout.has-visual {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .question-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .question-prompt {
+      font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.375rem);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .question-hint {
+      color: var(--on-surface-variant);
+      font-size: 0.925rem;
+    }
+
+    /* Answer Choices */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .choice-btn {
+      appearance: none;
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 54px;
+      text-align: left;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-in-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: var(--lift);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-grape);
+    }
+    .choice-btn.is-selected {
+      background: var(--primary-container);
+      box-shadow: var(--shadow-pink);
+      border-color: var(--primary);
+    }
+    .choice-btn.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .choice-btn.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .choice-letter {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* Matching & Ordering Widgets */
+    .match-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .match-item-label {
+      font-weight: 700;
+    }
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 700;
+    }
+    .order-actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+    .mini-icon-btn {
+      appearance: none;
+      border: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rounded-full);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-short) var(--ease-bounce);
+    }
+    .mini-icon-btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .mini-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Feedback Panel */
+    .feedback-box {
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .feedback-box.is-visible { display: flex; }
+    .feedback-box.is-good {
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .feedback-box.is-bad {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .feedback-box.is-good .feedback-title { color: var(--positive); }
+    .feedback-box.is-bad .feedback-title { color: var(--warning); }
+
+    /* Interactive Belgium SVG Map */
+    .map-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .map-svg-wrap {
+      width: 100%;
+      min-height: 320px;
+      background: var(--map-sea);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+    }
+    .belgium-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-country-base {
+      fill: var(--surface-container-low);
+      stroke: var(--on-surface);
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+    }
+    .svg-zone-basse { fill: var(--map-basse); opacity: 0.92; }
+    .svg-zone-moyenne { fill: var(--map-moyenne); opacity: 0.92; }
+    .svg-zone-haute { fill: var(--map-haute); opacity: 0.92; }
+    .svg-zone-dim { opacity: 0.3; }
+    .svg-river {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke-width var(--dur-short) var(--ease-bounce), opacity var(--dur-short) var(--ease-in-out);
+    }
+    .svg-river-yser { stroke: var(--map-river-yser); stroke-width: 5.5; }
+    .svg-river-escaut { stroke: var(--map-river-escaut); stroke-width: 5.5; }
+    .svg-river-meuse { stroke: var(--map-river-meuse); stroke-width: 5.5; }
+    .svg-river-affluent { stroke: var(--map-river-affluent); stroke-width: 2.6; opacity: 0.85; }
+    .svg-river-interactive { cursor: pointer; }
+    .svg-river-interactive:hover { stroke-width: 8.5; }
+    .svg-hit-target {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 22;
+      cursor: pointer;
+    }
+    .svg-city-dot {
+      fill: var(--surface-container-low);
+      stroke: var(--on-surface);
+      stroke-width: 2;
+    }
+    .svg-city-label {
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--on-surface);
+      pointer-events: none;
+    }
+    .svg-sea-label {
+      font-family: var(--font-label);
+      font-size: 14px;
+      font-weight: 800;
+      fill: var(--on-surface-variant);
+      letter-spacing: 0.08em;
+    }
+    .svg-peak-btn { cursor: pointer; }
+    .svg-peak-triangle {
+      fill: var(--primary);
+      stroke: var(--surface-container-low);
+      stroke-width: 2;
+      transition: transform var(--dur-short) var(--ease-bounce);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .svg-peak-btn:hover .svg-peak-triangle { transform: scale(1.22); }
+    .svg-peak-num {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 800;
+      fill: var(--on-primary);
+      text-anchor: middle;
+      pointer-events: none;
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+      font-size: 0.825rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+
+    /* Atlas View */
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .chip-toggle {
+      appearance: none;
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: var(--space-xs) var(--space-md);
+      min-height: 40px;
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .chip-toggle:hover { transform: var(--pop-scale); }
+    .chip-toggle.is-on {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    /* Elevation Staircase Diagram */
+    .staircase-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .stair-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .stair-step {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: var(--space-xs);
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .stair-step:hover { transform: var(--lift); }
+    .stair-step.is-active { border-color: var(--primary); box-shadow: var(--shadow-pink); }
+    .stair-basse { background: var(--map-basse); min-height: 110px; }
+    .stair-moyenne { background: var(--map-moyenne); min-height: 160px; }
+    .stair-haute { background: var(--map-haute); min-height: 220px; }
+
+    /* Natural Regions Strip */
+    .regions-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .region-pill {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Summary & Dashboard KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-weight: 900;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .kpi-value.is-pink { color: var(--primary); }
+
+    /* Lollipop Bar Chart */
+    .lollipop-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .lollipop-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1.1fr) minmax(0, 2fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .lollipop-track {
+      height: 16px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      position: relative;
+      overflow: hidden;
+    }
+    .lollipop-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+    .lollipop-row:nth-child(2) .lollipop-fill { background: var(--data-2); }
+    .lollipop-row:nth-child(3) .lollipop-fill { background: var(--data-3); }
+    .lollipop-row:nth-child(4) .lollipop-fill { background: var(--data-4); }
+
+    /* Teacher Dashboard Filters & Table */
+    .toolbar-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.925rem;
+    }
+    thead th {
+      background: var(--surface-container);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+    thead th:first-child { border-radius: var(--rounded) 0 0 var(--rounded); }
+    thead th:last-child { border-radius: 0 var(--rounded) var(--rounded) 0; }
+    tbody tr {
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: middle;
+    }
+    .detail-row td {
+      background: var(--secondary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .detail-answers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .detail-answer-chip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-2xl) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .empty-state p { color: var(--on-surface-variant); }
+
+    /* Footer */
+    .source-footer {
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .register-layout,
+      .question-layout.has-visual,
+      .atlas-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-panel {
+        padding: var(--space-md);
+      }
+      .hero-controls {
+        align-items: stretch;
+        width: 100%;
+      }
+      .segmented {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .seg-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 0.82rem;
+        padding: var(--space-xs) var(--space-sm);
+      }
+      .toolbar-row {
+        grid-template-columns: 1fr;
+      }
+      .stair-grid {
+        grid-template-columns: 1fr;
+      }
+      .stair-step { min-height: auto; }
+      .lollipop-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero / Header -->
+    <header class="hero-panel">
+      <div class="hero-copy">
+        <span class="label-voice">Géographie de la Belgique · Parcours interactif</span>
+        <h1 class="display">Explore la Belgique <em>physique</em></h1>
+        <p class="hero-subtitle">Reliefs, Basse, Moyenne et Haute Belgique, fleuves (Yser, Escaut, Meuse), 5 bassins hydrographiques et le Signal de Botrange à 694 m.</p>
+      </div>
+      <div class="hero-controls">
+        <nav class="segmented" aria-label="Navigation principale">
+          <button type="button" id="nav-game" class="seg-btn is-active" onclick="switchView('game')">Jouer</button>
+          <button type="button" id="nav-atlas" class="seg-btn" onclick="switchView('atlas')">Atlas de révision</button>
+          <button type="button" id="nav-dashboard" class="seg-btn" onclick="switchView('dashboard')">Tableau Enseignant / Parent</button>
+        </nav>
+        <div id="active-player-pill" class="player-pill" style="display: none;">
+          <span id="active-player-label"></span>
+          <button type="button" onclick="resetToRegistration()">Changer de joueur</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-main">
+      <!-- ================= VIEW 1: GAME ================= -->
+      <section id="view-game" class="view-section is-active" aria-label="Jeu éducatif">
+        <!-- Screen A: Mandatory Student Registration Form -->
+        <div id="screen-register" class="register-layout">
+          <div class="card card-lg">
+            <span class="label-voice">Étape de départ obligatoire</span>
+            <h2 style="margin-top: var(--space-xs);">Identifie-toi avant de commencer</h2>
+            <p style="margin-top: var(--space-sm); color: var(--on-surface-variant);">
+              Saisis ton prénom et ton nom pour enregistrer tes résultats dans le tableau de suivi consultable par ton enseignant ou tes parents.
+            </p>
+
+            <form id="player-form" onsubmit="startGameFromForm(event)" style="margin-top: var(--space-lg); display: grid; gap: var(--space-md);" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="input-firstname">Prénom *</label>
+                  <input type="text" id="input-firstname" autocomplete="given-name" required maxlength="40">
+                </div>
+                <div class="field">
+                  <label for="input-lastname">Nom *</label>
+                  <input type="text" id="input-lastname" autocomplete="family-name" required maxlength="40">
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="input-class">Classe ou groupe</label>
+                  <select id="input-class">
+                    <option value="5e primaire">5e primaire</option>
+                    <option value="6e primaire">6e primaire</option>
+                    <option value="1re secondaire">1re secondaire</option>
+                    <option value="2e secondaire">2e secondaire</option>
+                    <option value="À la maison">À la maison</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="input-mode">Ordre des épreuves</label>
+                  <select id="input-mode">
+                    <option value="ordered">Parcours progressif (4 thèmes)</option>
+                    <option value="shuffled">Ordre mélangé</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="register-error" class="field-error" role="alert">
+                Merci d’indiquer ton prénom et ton nom pour pouvoir démarrer la partie.
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; margin-top: var(--space-xs);">
+                <button type="submit" class="btn btn-primary">Commencer le jeu (12 missions)</button>
+                <button type="button" class="btn btn-soft" onclick="switchView('atlas')">Réviser avec l’Atlas d’abord</button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="card card-sky missions-preview" aria-label="Programme des 4 thèmes">
+            <div>
+              <span class="label-voice">Ce qui t’attend</span>
+              <h3 style="margin-top: var(--space-xs);">4 thèmes · 12 défis variés</h3>
+            </div>
+            <div class="mission-item">
+              <span class="mission-num">1</span>
+              <div>
+                <strong>Relief et 3 grandes zones</strong>
+                <p style="font-size: 0.9rem; color: var(--on-surface-variant);">Basse, Moyenne et Haute Belgique, altitudes et régions naturelles.</p>
+              </div>
+            </div>
+            <div class="mission-item">
+              <span class="mission-num">2</span>
+              <div>
+                <strong>Les 3 fleuves &amp; leurs affluents</strong>
+                <p style="font-size: 0.9rem; color: var(--on-surface-variant);">Yser, Escaut, Meuse : parcours sur la carte, amont/aval et confluents.</p>
+              </div>
+            </div>
+            <div class="mission-item">
+              <span class="mission-num">3</span>
+              <div>
+                <strong>Les 5 bassins hydrographiques</strong>
+                <p style="font-size: 0.9rem; color: var(--on-surface-variant);">Bassin côtier, Escaut, Meuse, Seine, Rhin, canaux et contrats de rivière.</p>
+              </div>
+            </div>
+            <div class="mission-item">
+              <span class="mission-num">4</span>
+              <div>
+                <strong>Le Signal de Botrange (694 m)</strong>
+                <p style="font-size: 0.9rem; color: var(--on-surface-variant);">Point culminant dans les Hautes Fagnes, autres sommets et histoire de 1919.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Screen B: Active Gameplay -->
+        <div id="screen-play" style="display: none; gap: var(--space-lg);">
+          <div class="hud-bar">
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span id="hud-step-label" class="label-voice tabular">Mission 1 sur 12</span>
+                <span id="hud-theme-tag" class="tag">Relief</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="1" id="hud-progressbar">
+                <div id="hud-progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
+            <div class="hud-stats">
+              <span id="hud-score-pill" class="hud-stat-pill tabular">Score : 0 / 0</span>
+              <span id="hud-streak-pill" class="badge tabular">Série : 0</span>
+            </div>
+          </div>
+
+          <div id="question-layout" class="question-layout">
+            <div class="card question-card">
+              <div id="q-prompt" class="question-prompt"></div>
+              <p id="q-hint" class="question-hint"></p>
+
+              <div id="q-interaction-area"></div>
+
+              <div id="q-feedback" class="feedback-box" role="status" aria-live="polite">
+                <div id="q-feedback-title" class="feedback-title"></div>
+                <p id="q-feedback-text"></p>
+                <div style="margin-top: var(--space-xs);">
+                  <button type="button" id="btn-next-question" class="btn btn-primary" onclick="goToNextQuestion()">Mission suivante</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="q-visual-container" class="map-card" style="display: none;">
+              <span id="q-visual-label" class="label-voice">Carte interactive</span>
+              <div id="q-visual-slot" class="map-svg-wrap"></div>
+              <div id="q-visual-legend" class="map-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen C: End of Game Summary -->
+        <div id="screen-summary" style="display: none; gap: var(--space-lg);">
+          <div class="card card-lg">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+              <div>
+                <span class="label-voice">Bilan de la partie</span>
+                <h2 id="summary-heading" style="margin-top: var(--space-xs);">Bravo !</h2>
+                <p id="summary-subtext" style="margin-top: var(--space-xs); color: var(--on-surface-variant);"></p>
+              </div>
+              <span id="summary-badge" class="badge" style="font-size: 1rem; padding: var(--space-sm) var(--space-lg);"></span>
+            </div>
+
+            <div class="kpi-grid" style="margin-top: var(--space-lg);">
+              <div class="card kpi-card">
+                <span class="label-voice">Score total</span>
+                <div id="summary-score" class="kpi-value is-pink tabular">0 / 12</div>
+              </div>
+              <div class="card card-sky kpi-card">
+                <span class="label-voice">Réussite</span>
+                <div id="summary-percent" class="kpi-value tabular">0 %</div>
+              </div>
+              <div class="card card-grape kpi-card">
+                <span class="label-voice">Meilleure série</span>
+                <div id="summary-streak" class="kpi-value tabular">0</div>
+              </div>
+            </div>
+
+            <div style="margin-top: var(--space-xl);">
+              <h3 style="margin-bottom: var(--space-md);">Résultats par thème</h3>
+              <div id="summary-themes-bars" class="lollipop-list"></div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xl);">
+              <button type="button" class="btn btn-primary" onclick="switchView('dashboard')">Voir le Tableau Enseignant / Parent</button>
+              <button type="button" class="btn btn-secondary" onclick="replaySamePlayer()">Rejouer avec le même joueur</button>
+              <button type="button" class="btn btn-soft" onclick="resetToRegistration()">Nouveau joueur</button>
+            </div>
+          </div>
+
+          <div class="card card-grape">
+            <h3 style="margin-bottom: var(--space-md);">Correction détaillée des 12 missions</h3>
+            <div id="summary-review-list" class="detail-answers-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: INTERACTIVE ATLAS ================= -->
+      <section id="view-atlas" class="view-section" aria-label="Atlas interactif de révision">
+        <div class="atlas-grid">
+          <div class="map-card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <div>
+                <span class="label-voice">Carte vectorielle interactive</span>
+                <h2>Belgique : relief, fleuves et sommets</h2>
+              </div>
+              <div class="layer-toggles" role="group" aria-label="Calques de la carte">
+                <button type="button" id="layer-zones" class="chip-toggle is-on" onclick="toggleAtlasLayer('zones')">3 zones de relief</button>
+                <button type="button" id="layer-rivers" class="chip-toggle is-on" onclick="toggleAtlasLayer('rivers')">3 fleuves &amp; affluents</button>
+                <button type="button" id="layer-peaks" class="chip-toggle is-on" onclick="toggleAtlasLayer('peaks')">Points hauts</button>
+                <button type="button" id="layer-cities" class="chip-toggle is-on" onclick="toggleAtlasLayer('cities')">Villes</button>
+              </div>
+            </div>
+
+            <div id="atlas-map-slot" class="map-svg-wrap"></div>
+
+            <div class="map-legend">
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-basse);"></span>Basse Belgique (0–50 m)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-moyenne);"></span>Moyenne Belgique (50–200 m)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-haute);"></span>Haute Belgique (200–694 m)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-river-yser);"></span>Yser</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-river-escaut);"></span>Escaut</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-river-meuse);"></span>Meuse</span>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-lg);">
+            <div class="card card-grape">
+              <span class="label-voice">Fiche d’exploration</span>
+              <h3 id="atlas-info-title" style="margin-top: var(--space-xs);">Clique sur un élément de la carte</h3>
+              <p id="atlas-info-body" style="margin-top: var(--space-sm); color: var(--on-surface-variant);">
+                Sélectionne un fleuve (Yser, Escaut, Meuse), une marche du relief ci-dessous ou un sommet numéroté pour afficher sa fiche de révision.
+              </p>
+              <div id="atlas-info-tags" style="display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md);"></div>
+            </div>
+
+            <div class="card staircase-card">
+              <span class="label-voice">Escalier du relief (Nord-Ouest → Sud-Est)</span>
+              <h3>Les 3 grandes zones géographiques</h3>
+              <p style="font-size: 0.9rem; color: var(--on-surface-variant);">L’altitude se mesure toujours par rapport au niveau 0 de la mer.</p>
+              <div class="stair-grid">
+                <button type="button" class="stair-step stair-basse" onclick="showAtlasZone('basse')">
+                  <span class="label-voice">0 à 50 m</span>
+                  <strong>Basse Belgique</strong>
+                  <span style="font-size: 0.85rem;">Littoral, Polders, Flandre sablonneuse, Campine</span>
+                </button>
+                <button type="button" class="stair-step stair-moyenne" onclick="showAtlasZone('moyenne')">
+                  <span class="label-voice">50 à 200 m</span>
+                  <strong>Moyenne Belgique</strong>
+                  <span style="font-size: 0.85rem;">Flandre sablo-limoneuse, Régions limoneuses, Hesbaye, Pays de Herve</span>
+                </button>
+                <button type="button" class="stair-step stair-haute" onclick="showAtlasZone('haute')">
+                  <span class="label-voice">200 à 694 m</span>
+                  <strong>Haute Belgique</strong>
+                  <span style="font-size: 0.85rem;">Condroz, Fagne-Famenne, Ardennes, Lorraine belge</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="label-voice">Du nord au sud</span>
+          <h3 style="margin-top: var(--space-xs); margin-bottom: var(--space-md);">Les 12 régions naturelles et les 5 bassins hydrographiques</h3>
+          <div id="atlas-regions-strip" class="regions-strip"></div>
+          <div style="margin-top: var(--space-lg); display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+            <span class="label-voice">5 bassins hydrographiques :</span>
+            <span class="badge">Bassin côtier (l’Yser)</span>
+            <span class="badge">Bassin de l’Escaut</span>
+            <span class="badge">Bassin de la Meuse</span>
+            <span class="badge">Bassin de la Seine</span>
+            <span class="badge">Bassin du Rhin</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: TEACHER / PARENT DASHBOARD ================= -->
+      <section id="view-dashboard" class="view-section" aria-label="Tableau de bord Enseignant et Parent">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="label-voice">Parties terminées</span>
+            <div id="dash-kpi-total" class="kpi-value is-pink tabular">0</div>
+            <span style="font-size: 0.85rem; color: var(--on-surface-variant);">Résultats enregistrés</span>
+          </div>
+          <div class="card card-sky kpi-card">
+            <span class="label-voice">Élèves distincts</span>
+            <div id="dash-kpi-students" class="kpi-value tabular">0</div>
+            <span style="font-size: 0.85rem; color: var(--on-surface-variant);">Prénoms &amp; noms uniques</span>
+          </div>
+          <div class="card card-grape kpi-card">
+            <span class="label-voice">Moyenne générale</span>
+            <div id="dash-kpi-avg" class="kpi-value tabular">—</div>
+            <span style="font-size: 0.85rem; color: var(--on-surface-variant);">Sur 12 missions</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="label-voice">Meilleur score</span>
+            <div id="dash-kpi-best" class="kpi-value tabular">—</div>
+            <span id="dash-kpi-best-name" style="font-size: 0.85rem; color: var(--on-surface-variant);">Aucun joueur</span>
+          </div>
+        </div>
+
+        <div id="dash-themes-card" class="card card-sky" style="display: none;">
+          <span class="label-voice">Analyse pédagogique</span>
+          <h3 style="margin-top: var(--space-xs); margin-bottom: var(--space-md);">Taux de réussite moyen par thème (ensemble des joueurs filtrés)</h3>
+          <div id="dash-themes-bars" class="lollipop-list"></div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <span class="label-voice">Suivi des résultats</span>
+              <h2>Tableau des scores des joueurs</h2>
+            </div>
+          </div>
+
+          <div class="toolbar-row" style="margin-bottom: var(--space-lg);">
+            <div class="field">
+              <label for="dash-search">Rechercher un élève</label>
+              <input type="search" id="dash-search" oninput="renderDashboard()">
+            </div>
+            <div class="field">
+              <label for="dash-filter-class">Filtrer par classe</label>
+              <select id="dash-filter-class" onchange="renderDashboard()">
+                <option value="all">Toutes les classes</option>
+                <option value="5e primaire">5e primaire</option>
+                <option value="6e primaire">6e primaire</option>
+                <option value="1re secondaire">1re secondaire</option>
+                <option value="2e secondaire">2e secondaire</option>
+                <option value="À la maison">À la maison</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dash-sort">Trier par</label>
+              <select id="dash-sort" onchange="renderDashboard()">
+                <option value="date-desc">Plus récents</option>
+                <option value="score-desc">Meilleur score</option>
+                <option value="score-asc">Score le plus bas</option>
+                <option value="name-asc">Nom (A → Z)</option>
+              </select>
+            </div>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary" onclick="exportResultsCsv()" disabled>Exporter CSV</button>
+            <button type="button" id="btn-clear-all" class="btn btn-soft" onclick="handleClearAllClick(this)" disabled>Tout effacer</button>
+          </div>
+
+          <div id="dash-empty" class="empty-state">
+            <h3>Aucun résultat enregistré pour l’instant</h3>
+            <p>Dès qu’un enfant saisit son prénom/nom et termine les 12 missions, ses résultats détaillés par thème apparaîtront dans ce tableau.</p>
+            <button type="button" class="btn btn-primary" onclick="switchView('game')">Lancer une partie</button>
+          </div>
+
+          <div id="dash-table-wrap" class="table-wrap" style="display: none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Élève</th>
+                  <th>Classe</th>
+                  <th>Date</th>
+                  <th>Score</th>
+                  <th>Relief</th>
+                  <th>Fleuves</th>
+                  <th>Bassins</th>
+                  <th>Botrange</th>
+                  <th>Badge</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dash-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="source-footer">
+      Contenu pédagogique fondé sur les documents « La Belgique physique » : carte mentale, portfolio et exercices de géographie (niveaux 1 et 2). Les résultats sont sauvegardés automatiquement dans votre espace Notebook.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA & GEOGRAPHIC KNOWLEDGE BASE (100% grounded in source PDFs)
+       ========================================================================= */
+    const THEMES = {
+      relief: { id: `relief`, label: `Relief & 3 zones` },
+      rivers: { id: `rivers`, label: `Fleuves & affluents` },
+      basins: { id: `basins`, label: `Bassins & canaux` },
+      botrange: { id: `botrange`, label: `Signal de Botrange` }
+    };
+
+    const NATURAL_REGIONS = [
+      { order: 1, name: `Le Littoral`, zone: `Basse Belgique`, alt: `0–50 m` },
+      { order: 2, name: `Les Polders`, zone: `Basse Belgique`, alt: `0–50 m` },
+      { order: 3, name: `La Flandre sablonneuse`, zone: `Basse Belgique`, alt: `0–50 m` },
+      { order: 4, name: `La Campine`, zone: `Basse Belgique`, alt: `0–50 m` },
+      { order: 5, name: `La Flandre sablo-limoneuse`, zone: `Moyenne Belgique`, alt: `50–200 m` },
+      { order: 6, name: `Les Régions limoneuses`, zone: `Moyenne Belgique`, alt: `50–200 m` },
+      { order: 7, name: `La Hesbaye`, zone: `Moyenne Belgique`, alt: `50–200 m` },
+      { order: 8, name: `Le Pays de Herve`, zone: `Moyenne Belgique`, alt: `50–200 m` },
+      { order: 9, name: `Le Condroz`, zone: `Haute Belgique`, alt: `200–694 m` },
+      { order: 10, name: `La Fagne-Famenne`, zone: `Haute Belgique`, alt: `200–694 m` },
+      { order: 11, name: `Les Ardennes`, zone: `Haute Belgique`, alt: `200–694 m` },
+      { order: 12, name: `La Lorraine belge`, zone: `Haute Belgique`, alt: `200–694 m` }
+    ];
+
+    const ATLAS_ITEMS = {
+      basse: {
+        title: `Basse Belgique (0 à 50 m d’altitude)`,
+        body: `Première marche de l’escalier du relief belge, au nord-ouest. Elle regroupe le Littoral, les Polders, la Flandre sablonneuse et la Campine.`,
+        tags: [`0–50 m`, `Nord-Ouest`, `4 régions naturelles`]
+      },
+      moyenne: {
+        title: `Moyenne Belgique (50 à 200 m d’altitude)`,
+        body: `Deuxième marche entre la Basse Belgique et le sillon Sambre-Meuse. Elle comprend la Flandre sablo-limoneuse, les Régions limoneuses, la Hesbaye et le Pays de Herve.`,
+        tags: [`50–200 m`, `Centre`, `4 régions naturelles`]
+      },
+      haute: {
+        title: `Haute Belgique (200 à 694 m d’altitude)`,
+        body: `Marche la plus élevée, au sud-est du pays. On y trouve le Condroz, la Fagne-Famenne (avec la Calestienne et ses grottes comme Han-sur-Lesse), les Ardennes et la Lorraine belge.`,
+        tags: [`200–694 m`, `Sud-Est`, `Point culminant : 694 m`]
+      },
+      yser: {
+        title: `L’Yser (Bassin côtier)`,
+        body: `Prend sa source en France et se jette dans la mer du Nord à Nieuport : c’est le seul des trois fleuves belges à avoir son embouchure en Belgique. Affluent principal : l’Yperlée (15 km).`,
+        tags: [`Source en France`, `Embouchure à Nieuport`, `Affluent : Yperlée (15 km)`]
+      },
+      escaut: {
+        title: `L’Escaut — Schelde (355 km)`,
+        body: `Prend sa source en France, relie les ports de Gand et d’Anvers. Principale voie navigable commerciale de Belgique, il irrigue 11 millions d’Européens (accord de protection en 1994, 10 sous-bassins). Affluents : la Lys (195 km), la Haine (72 km), la Dendre (69 km), le Rupel (12 km).`,
+        tags: [`355 km`, `Gand en amont d’Anvers`, `4 affluents majeurs`]
+      },
+      meuse: {
+        title: `La Meuse — Maas (950 km)`,
+        body: `Prend sa source en France, traverse la Belgique (Dinant, Namur, Liège — confluent de la Meuse et de l’Ourthe) puis les Pays-Bas avant la mer du Nord. Fleuve lent qui formait la frontière entre empires germanique et français au Moyen Âge. Affluents : Semois (210 km), Sambre (190 km), Ourthe (181 km), Lesse (89 km).`,
+        tags: [`950 km`, `Confluent à Liège`, `4 affluents majeurs`]
+      },
+      peak1: {
+        title: `1. Signal de Botrange — 694 m`,
+        body: `Situé sur le plateau des Hautes Fagnes en province de Liège, c’est le point culminant de la Belgique, de la Wallonie, du Massif ardennais et du Benelux. Devenu le sommet du pays en 1919 grâce au Traité de Versailles (Cantons de l’Est).`,
+        tags: [`694 m`, `Hautes Fagnes`, `Province de Liège`]
+      },
+      peak2: {
+        title: `2. Croix Scaille — 504 m`,
+        body: `Sommet de l’Ardenne namuroise, à la frontière française, au sud-ouest de la Haute Belgique.`,
+        tags: [`Ardenne`, `Sud-Ouest`, `Haute Belgique`]
+      },
+      peak3: {
+        title: `3. Mont Saint-Aubert — 149 m`,
+        body: `Colline témoin dominant la vallée de l’Escaut près de Tournai, en Moyenne Belgique (Hainaut).`,
+        tags: [`Près de Tournai`, `Hainaut`, `Moyenne Belgique`]
+      },
+      peak4: {
+        title: `4. Mont Kemmel — 156 m`,
+        body: `Point culminant des monts de Flandre occidentale, dans l’ouest du pays.`,
+        tags: [`Flandre occidentale`, `Ouest`, `Colline`]
+      },
+      peak5: {
+        title: `5. Baraque Michel — 675 m`,
+        body: `Située sur le plateau des Hautes Fagnes, elle était le point culminant de la Belgique avant 1919 et le Traité de Versailles.`,
+        tags: [`675 m`, `Point culminant avant 1919`, `Hautes Fagnes`]
+      },
+      peak6: {
+        title: `6. Baraque de Fraiture — 651 m`,
+        body: `Troisième plus haut sommet du plateau ardennais parmi les grands repères du cours, en province de Luxembourg.`,
+        tags: [`651 m`, `Ardenne`, `Haute Belgique`]
+      },
+      peak7: {
+        title: `7. Pellenberg — 106 m`,
+        body: `Colline du Hageland à l’est de Louvain, en Moyenne Belgique.`,
+        tags: [`Brabant flamand`, `Est de Louvain`, `Moyenne Belgique`]
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        id: `q1`,
+        theme: `relief`,
+        type: `choice`,
+        prompt: `Comment se présente le relief de la Belgique du nord-ouest vers le sud-est ?`,
+        hint: `Observe l’altitude : elle passe de 0 m au Littoral à 694 m dans les Hautes Fagnes.`,
+        options: [
+          `Un gigantesque escalier de trois marches qui s’élève progressivement`,
+          `Une grande cuvette plate entourée de volcans`,
+          `Une chaîne de montagnes descendant vers le sud-est`,
+          `Un plateau uniforme à 200 m d’altitude partout`
+        ],
+        answer: 0,
+        explanation: `Le relief de la Belgique forme un gigantesque escalier de trois marches (Basse, Moyenne et Haute Belgique) s’élevant du nord-ouest au sud-est.`
+      },
+      {
+        id: `q2`,
+        theme: `relief`,
+        type: `match`,
+        prompt: `Associe chaque région naturelle à sa grande zone géographique.`,
+        hint: `Pense aux altitudes : 0–50 m (Basse), 50–200 m (Moyenne), 200–694 m (Haute).`,
+        pairs: [
+          { item: `Les Polders`, target: `Basse Belgique` },
+          { item: `La Hesbaye`, target: `Moyenne Belgique` },
+          { item: `La Lorraine belge`, target: `Haute Belgique` }
+        ],
+        choices: [`Basse Belgique`, `Moyenne Belgique`, `Haute Belgique`],
+        explanation: `Les Polders (0–50 m) sont en Basse Belgique, la Hesbaye (50–200 m) en Moyenne Belgique et la Lorraine belge (200–694 m) tout au sud en Haute Belgique.`
+      },
+      {
+        id: `q3`,
+        theme: `relief`,
+        type: `choice`,
+        prompt: `Par rapport à quel repère mesure-t-on TOUJOURS l’altitude en Belgique, et quelle région sud de la Fagne-Famenne abrite les grottes de Han-sur-Lesse ?`,
+        hint: `Deux notions clés du portfolio : le niveau zéro et la zone calcaire riche en grottes.`,
+        options: [
+          `Par rapport au niveau 0 de la mer · La Calestienne`,
+          `Par rapport au lit de la Meuse · La Campine`,
+          `Par rapport au Signal de Botrange · Le Pays de Herve`,
+          `Par rapport au port d’Anvers · Les Polders`
+        ],
+        answer: 0,
+        explanation: `L’altitude se mesure toujours par rapport au niveau 0 de la mer. La Calestienne, au sud de la Fagne-Famenne, est la région de Belgique la plus riche en grottes (Han-sur-Lesse, Rochefort…).`
+      },
+      {
+        id: `q4`,
+        theme: `rivers`,
+        type: `map-river`,
+        prompt: `Sur la carte, clique directement sur le tracé du SEUL fleuve dont l’embouchure se trouve en Belgique (à Nieuport).`,
+        hint: `Les trois fleuves naissent en France, mais un seul se jette dans la mer du Nord sur la côte belge.`,
+        targetRiver: `yser`,
+        explanation: `C’est l’Yser ! Il prend sa source en France et se jette dans la mer du Nord à Nieuport, en Belgique. Son principal affluent est l’Yperlée (15 km).`
+      },
+      {
+        id: `q5`,
+        theme: `rivers`,
+        type: `choice`,
+        prompt: `Lequel de ces fleuves mesure 950 km de long, s’écoule lentement et servait de frontière entre l’empire germanique et l’empire français au Moyen Âge ?`,
+        hint: `L’Escaut mesure 355 km ; l’autre grand fleuve traverse la Wallonie d’un bout à l’autre.`,
+        options: [
+          `La Meuse (Maas en néerlandais)`,
+          `L’Escaut (Schelde en néerlandais)`,
+          `L’Yser`,
+          `La Sambre`
+        ],
+        answer: 0,
+        explanation: `La Meuse (950 km) est un fleuve lent et peu puissant qui traverse la Belgique puis les Pays-Bas. Au Moyen Âge, elle marquait la frontière entre l’empire germanique et l’empire français.`
+      },
+      {
+        id: `q6`,
+        theme: `rivers`,
+        type: `match`,
+        prompt: `Complète ces observations de carte (exercice niveau 2) : confluent, amont/aval et affluent de l’Escaut.`,
+        hint: `Suis le sens du courant vers la mer du Nord : l’amont est vers la source, l’aval vers l’embouchure.`,
+        pairs: [
+          { item: `À Liège, la Meuse reçoit l’Ourthe : Liège est au…`, target: `Confluent de la Meuse et de l’Ourthe` },
+          { item: `Sur l’Escaut, par rapport à Anvers, Gand se trouve…`, target: `En amont` },
+          { item: `Parmi la Lys, la Semois et l’Yperlée, l’affluent de l’Escaut est…`, target: `La Lys (195 km)` }
+        ],
+        choices: [`Confluent de la Meuse et de l’Ourthe`, `En amont`, `La Lys (195 km)`],
+        explanation: `Liège est au confluent de la Meuse et de l’Ourthe. Comme l’Escaut coule de Tournai vers Gand puis Anvers, Gand est en amont d’Anvers. La Lys (195 km), la Haine, la Dendre et le Rupel sont des affluents de l’Escaut.`
+      },
+      {
+        id: `q7`,
+        theme: `basins`,
+        type: `multi`,
+        prompt: `Sélectionne exactement les 5 bassins hydrographiques présents en Belgique.`,
+        hint: `Trois portent le nom de nos trois fleuves (ou côte) et deux portent le nom de grands fleuves voisins.`,
+        requiredCount: 5,
+        options: [
+          { id: `cotier`, label: `Bassin côtier (l’Yser)`, correct: true },
+          { id: `escaut`, label: `Bassin de l’Escaut`, correct: true },
+          { id: `meuse`, label: `Bassin de la Meuse`, correct: true },
+          { id: `seine`, label: `Bassin de la Seine`, correct: true },
+          { id: `rhin`, label: `Bassin du Rhin`, correct: true },
+          { id: `loire`, label: `Bassin de la Loire`, correct: false },
+          { id: `danube`, label: `Bassin du Danube`, correct: false },
+          { id: `rhone`, label: `Bassin du Rhône`, correct: false }
+        ],
+        explanation: `La Belgique compte exactement 5 bassins hydrographiques : le bassin côtier (Yser), le bassin de l’Escaut, le bassin de la Meuse, le bassin de la Seine et le bassin du Rhin.`
+      },
+      {
+        id: `q8`,
+        theme: `basins`,
+        type: `match`,
+        prompt: `À quel bassin hydrographique appartient chacun de ces cours d’eau ?`,
+        hint: `La Sambre rejoint la Meuse à Namur ; la Dendre rejoint l’Escaut.`,
+        pairs: [
+          { item: `La Sambre (190 km)`, target: `Bassin de la Meuse` },
+          { item: `L’Yser`, target: `Bassin côtier` },
+          { item: `La Dendre (69 km)`, target: `Bassin de l’Escaut` }
+        ],
+        choices: [`Bassin côtier`, `Bassin de l’Escaut`, `Bassin de la Meuse`],
+        explanation: `La Sambre se jette dans la Meuse à Namur (bassin de la Meuse), l’Yser forme le bassin côtier et la Dendre se jette dans l’Escaut (bassin de l’Escaut).`
+      },
+      {
+        id: `q9`,
+        theme: `basins`,
+        type: `choice`,
+        prompt: `Comment appelle-t-on les cours d’eau aménagés ou creusés par l’Homme pour améliorer la navigation, et quel dispositif réunit tous les acteurs locaux pour protéger l’eau ?`,
+        hint: `L’Escaut est relié aux ports d’Anvers et Gand et fait l’objet d’un accord de protection.`,
+        options: [
+          `Les canaux · Les contrats de rivière`,
+          `Les polders · Les bassins versants`,
+          `Les confluents · Les terrils`,
+          `Les méandres · Les digues côtières`
+        ],
+        answer: 0,
+        explanation: `Les cours d’eau aménagés ou construits par l’Homme sont les canaux. Les contrats de rivière réunissent communes, agriculteurs, industries et associations pour améliorer la qualité de l’eau.`
+      },
+      {
+        id: `q10`,
+        theme: `botrange`,
+        type: `map-peak`,
+        prompt: `Sur la carte du relief, clique sur le repère numéroté du Signal de Botrange (694 m), situé sur le plateau des Hautes Fagnes en province de Liège.`,
+        hint: `Regarde tout à l’est de la Haute Belgique, près de la frontière allemande (repère n° 1).`,
+        targetPeak: `1`,
+        explanation: `Le repère n° 1 est le Signal de Botrange (694 m), situé dans les Hautes Fagnes en province de Liège. C’est le point le plus haut de Belgique et du Benelux.`
+      },
+      {
+        id: `q11`,
+        theme: `botrange`,
+        type: `order`,
+        prompt: `Classe ces quatre hauts sommets de Belgique du PLUS ÉLEVÉ (en haut) au moins élevé (en bas).`,
+        hint: `Le Signal de Botrange culmine à 694 m, suivi de très près par le Weisser Stein (690 m).`,
+        items: [
+          { id: `fraiture`, label: `Baraque Fraiture (651 m)`, rank: 4 },
+          { id: `michel`, label: `Baraque Michel (675 m)`, rank: 3 },
+          { id: `botrange`, label: `Signal de Botrange (694 m)`, rank: 1 },
+          { id: `weisser`, label: `Weisser Stein à Murrange (690 m)`, rank: 2 }
+        ],
+        explanation: `L’ordre exact est : 1) Signal de Botrange (694 m), 2) Weisser Stein (690 m), 3) Baraque Michel (675 m), 4) Baraque Fraiture (651 m).`
+      },
+      {
+        id: `q12`,
+        theme: `botrange`,
+        type: `choice`,
+        prompt: `Avant le Traité de Versailles en 1919 et le rattachement des Cantons de l’Est (1 050 km²), quel sommet était le point culminant de la Belgique ?`,
+        hint: `Ce sommet atteint 675 m d’altitude, juste à côté du Signal de Botrange.`,
+        options: [
+          `La Baraque Michel (675 m)`,
+          `Le Mont Kemmel (156 m)`,
+          `La Baraque Fraiture (651 m)`,
+          `La Croix Scaille`
+        ],
+        answer: 0,
+        explanation: `Avant 1919, la Baraque Michel (675 m) était le point culminant du pays. Le Traité de Versailles a cédé les Cantons de l’Est à la Belgique, intégrant le Signal de Botrange (694 m).`
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    let appState = {
+      attempts: []
+    };
+
+    let currentSession = null;
+    let atlasLayers = { zones: true, rivers: true, peaks: true, cities: true };
+    let expandedAttemptId = null;
+
+    /* =========================================================================
+       INITIALIZATION & PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.attempts)) {
+            appState.attempts = saved.attempts;
+          }
+        }
+      } catch (err) {
+        console.warn(`Impossible de charger l'état sauvegardé :`, err);
+      }
+
+      renderAtlasRegions();
+      renderAtlasMap();
+      renderDashboard();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({ attempts: appState.attempts });
+        }
+      } catch (err) {
+        console.warn(`Impossible de sauvegarder l'état :`, err);
+      }
+    }
+
+    /* =========================================================================
+       VIEW SWITCHING
+       ========================================================================= */
+    function switchView(viewName) {
+      const views = [`game`, `atlas`, `dashboard`];
+      views.forEach(function (v) {
+        const sec = document.getElementById(`view-` + v);
+        const btn = document.getElementById(`nav-` + v);
+        if (sec) sec.classList.toggle(`is-active`, v === viewName);
+        if (btn) btn.classList.toggle(`is-active`, v === viewName);
+      });
+
+      if (viewName === `atlas`) {
+        renderAtlasMap();
+      } else if (viewName === `dashboard`) {
+        renderDashboard();
+      }
+    }
+
+    /* =========================================================================
+       SVG VECTOR MAP BUILDER (Pure inline vector cartography)
+       ========================================================================= */
+    function buildBelgiumSvg(options) {
+      const opts = options || {};
+      const showZones = opts.showZones !== false;
+      const showRivers = opts.showRivers !== false;
+      const showPeaks = opts.showPeaks !== false;
+      const showCities = opts.showCities !== false;
+      const riverMode = opts.riverMode || `atlas`; // 'atlas' | 'quiz-river'
+      const peakMode = opts.peakMode || `atlas`;   // 'atlas' | 'quiz-peak'
+      const selectedRiver = opts.selectedRiver || null;
+      const selectedPeak = opts.selectedPeak || null;
+
+      /* True geographic outline of Belgium (projected from lon/lat into 800x620) */
+      const belgiumPath = `M 108 154 L 175 112 L 218 92 L 295 108 L 367 87 L 446 61 L 495 85 L 545 128 L 605 152 L 592 238 L 625 256 L 652 296 L 700 332 L 668 355 L 630 373 L 595 416 L 609 493 L 588 525 L 556 536 L 520 500 L 494 466 L 478 430 L 455 382 L 434 398 L 406 404 L 376 416 L 353 428 L 325 366 L 278 318 L 233 270 L 192 226 L 145 218 L 119 212 Z`;
+
+      /* Relief zone polygons clipped cleanly to Belgium outline */
+      const bassePoly = `M 70 50 L 650 50 L 630 185 L 515 198 L 415 215 L 310 232 L 210 235 L 70 235 Z`;
+      const moyennePoly = `M 70 235 L 210 235 L 310 232 L 415 215 L 515 198 L 630 185 L 630 265 L 560 272 L 465 305 L 385 332 L 300 358 L 210 350 L 70 320 Z`;
+      const hautePoly = `M 210 350 L 300 358 L 385 332 L 465 305 L 560 272 L 630 265 L 730 275 L 730 560 L 210 560 Z`;
+
+      let svg = `<svg class="belgium-svg" viewBox="0 0 800 590" role="img" aria-label="Carte physique interactive de la Belgique">`;
+      svg += `<defs><clipPath id="belgium-clip-${opts.uid || 'main'}"><path d="${belgiumPath}"></path></clipPath></defs>`;
+
+      /* Sea text */
+      svg += `<text x="92" y="88" class="svg-sea-label">MER DU NORD</text>`;
+
+      /* Base Belgium polygon */
+      svg += `<path d="${belgiumPath}" class="svg-country-base"></path>`;
+
+      /* 3 Relief Zones clipped inside Belgium */
+      if (showZones) {
+        svg += `<g clip-path="url(#belgium-clip-${opts.uid || 'main'})">`;
+        svg += `<path d="${bassePoly}" class="svg-zone-basse"></path>`;
+        svg += `<path d="${moyennePoly}" class="svg-zone-moyenne"></path>`;
+        svg += `<path d="${hautePoly}" class="svg-zone-haute"></path>`;
+        svg += `</g>`;
+        svg += `<path d="${belgiumPath}" fill="none" stroke="var(--on-surface)" stroke-width="2.5" stroke-linejoin="round"></path>`;
+      }
+
+      /* Rivers & Affluents */
+      if (showRivers) {
+        /* Affluents first */
+        svg += `<path d="M 142 204 Q 146 184 148 164" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Yperlee
+        svg += `<path d="M 192 226 Q 238 195 285 164" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Lys
+        svg += `<path d="M 322 308 Q 296 306 270 302" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Haine
+        svg += `<path d="M 296 258 Q 318 206 336 156" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Dendre
+        svg += `<path d="M 410 162 Q 392 150 376 140" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Rupel
+        svg += `<path d="M 366 336 Q 418 320 463 303" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Sambre
+        svg += `<path d="M 552 384 Q 560 326 571 265" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Ourthe
+        svg += `<path d="M 516 404 Q 486 378 456 352" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Lesse
+        svg += `<path d="M 594 492 Q 535 486 494 466 L 478 446" class="svg-river svg-river-affluent" aria-hidden="true"></path>`; // Semois
+
+        const yserPath = `M 116 198 Q 134 180 148 164 Q 142 154 134 142`;
+        const escautPath = `M 233 276 Q 254 222 285 164 Q 335 154 378 138 Q 388 128 368 88`;
+        const meusePath = `M 455 382 Q 456 340 463 303 Q 518 286 571 265 Q 586 248 592 238 Q 604 195 605 148`;
+
+        const riverDefs = [
+          { id: `yser`, d: yserPath, cls: `svg-river-yser`, label: `Yser` },
+          { id: `escaut`, d: escautPath, cls: `svg-river-escaut`, label: `Escaut` },
+          { id: `meuse`, d: meusePath, cls: `svg-river-meuse`, label: `Meuse` }
+        ];
+
+        riverDefs.forEach(function (r) {
+          const isSelected = selectedRiver === r.id;
+          const extraWidth = isSelected ? ` style="stroke-width: 9;"` : ``;
+          svg += `<path d="${r.d}" class="svg-river ${r.cls} svg-river-interactive"${extraWidth}></path>`;
+          if (riverMode === `quiz-river`) {
+            svg += `<path d="${r.d}" class="svg-hit-target" role="button" tabindex="0" aria-label="Choisir le fleuve ${r.label}" onclick="selectRiverOnMap('${r.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRiverOnMap('${r.id}');}"></path>`;
+          } else {
+            svg += `<path d="${r.d}" class="svg-hit-target" role="button" tabindex="0" aria-label="Explorer le fleuve ${r.label}" onclick="showAtlasItem('${r.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showAtlasItem('${r.id}');}"></path>`;
+          }
+        });
+      }
+
+      /* Cities */
+      if (showCities) {
+        const cities = [
+          { name: `Nieuport`, x: 134, y: 145, dx: -52, dy: -8 },
+          { name: `Bruges`, x: 207, y: 126, dx: -16, dy: -12 },
+          { name: `Gand`, x: 285, y: 164, dx: -38, dy: -10 },
+          { name: `Anvers`, x: 390, y: 123, dx: 10, dy: -4 },
+          { name: `Hasselt`, x: 536, y: 193, dx: 10, dy: 4 },
+          { name: `Bruxelles`, x: 382, y: 212, dx: 10, dy: 4 },
+          { name: `Mons`, x: 320, y: 308, dx: -40, dy: 16 },
+          { name: `Namur`, x: 463, y: 303, dx: -18, dy: 18 },
+          { name: `Liège`, x: 571, y: 265, dx: 10, dy: -6 },
+          { name: `Arlon`, x: 610, y: 493, dx: 10, dy: 4 }
+        ];
+        cities.forEach(function (c) {
+          svg += `<circle cx="${c.x}" cy="${c.y}" r="4.5" class="svg-city-dot"></circle>`;
+          svg += `<text x="${c.x + c.dx}" y="${c.y + c.dy}" class="svg-city-label">${c.name}</text>`;
+        });
+      }
+
+      /* Relief Peaks (1 to 7 from source exercise) */
+      if (showPeaks) {
+        const peaks = [
+          { num: `1`, name: `Signal de Botrange`, x: 660, y: 296 },
+          { num: `5`, name: `Baraque Michel`, x: 634, y: 286 },
+          { num: `6`, name: `Baraque Fraiture`, x: 596, y: 356 },
+          { num: `2`, name: `Croix Scaille`, x: 458, y: 428 },
+          { num: `4`, name: `Mont Kemmel`, x: 144, y: 229 },
+          { num: `3`, name: `Mont Saint-Aubert`, x: 235, y: 260 },
+          { num: `7`, name: `Pellenberg`, x: 450, y: 207 }
+        ];
+        peaks.forEach(function (p) {
+          const fn = peakMode === `quiz-peak` ? `selectPeakOnMap('${p.num}')` : `showAtlasItem('peak${p.num}')`;
+          const isSel = selectedPeak === p.num;
+          const fillAttr = isSel ? ` style="fill: var(--positive); transform: scale(1.25);"` : ``;
+          svg += `<g class="svg-peak-btn" role="button" tabindex="0" aria-label="Sommet ${p.num} : ${p.name}" onclick="${fn}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${fn};}">`;
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="transparent"></circle>`;
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="13" class="svg-peak-triangle"${fillAttr}></circle>`;
+          svg += `<text x="${p.x}" y="${p.y + 4}" class="svg-peak-num">${p.num}</text>`;
+          svg += `</g>`;
+        });
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /* =========================================================================
+       ATLAS VIEW LOGIC
+       ========================================================================= */
+    function toggleAtlasLayer(layerKey) {
+      atlasLayers[layerKey] = !atlasLayers[layerKey];
+      const btn = document.getElementById(`layer-` + layerKey);
+      if (btn) btn.classList.toggle(`is-on`, atlasLayers[layerKey]);
+      renderAtlasMap();
+    }
+
+    function renderAtlasMap() {
+      const slot = document.getElementById(`atlas-map-slot`);
+      if (!slot) return;
+      slot.innerHTML = buildBelgiumSvg({
+        uid: `atlas`,
+        showZones: atlasLayers.zones,
+        showRivers: atlasLayers.rivers,
+        showPeaks: atlasLayers.peaks,
+        showCities: atlasLayers.cities,
+        riverMode: `atlas`,
+        peakMode: `atlas`
+      });
+    }
+
+    function showAtlasItem(key) {
+      const data = ATLAS_ITEMS[key];
+      if (!data) return;
+      const titleEl = document.getElementById(`atlas-info-title`);
+      const bodyEl = document.getElementById(`atlas-info-body`);
+      const tagsEl = document.getElementById(`atlas-info-tags`);
+      if (titleEl) titleEl.textContent = data.title;
+      if (bodyEl) bodyEl.textContent = data.body;
+      if (tagsEl) {
+        tagsEl.innerHTML = data.tags.map(function (t) {
+          return `<span class="badge">${escapeHtml(t)}</span>`;
+        }).join(``);
+      }
+      document.querySelectorAll(`.stair-step`).forEach(function (el) {
+        el.classList.remove(`is-active`);
+      });
+    }
+
+    function showAtlasZone(zoneKey) {
+      showAtlasItem(zoneKey);
+      const btn = document.querySelector(`.stair-` + zoneKey);
+      if (btn) btn.classList.add(`is-active`);
+    }
+
+    function renderAtlasRegions() {
+      const container = document.getElementById(`atlas-regions-strip`);
+      if (!container) return;
+      container.innerHTML = NATURAL_REGIONS.map(function (r) {
+        return `
+          <div class="region-pill">
+            <span class="label-voice">#${r.order} · ${escapeHtml(r.alt)}</span>
+            <strong>${escapeHtml(r.name)}</strong>
+            <span style="font-size: 0.825rem; color: var(--on-surface-variant);">${escapeHtml(r.zone)}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    /* =========================================================================
+       GAME FLOW: REGISTRATION -> PLAY -> SUMMARY
+       ========================================================================= */
+    function startGameFromForm(event) {
+      event.preventDefault();
+      const firstEl = document.getElementById(`input-firstname`);
+      const lastEl = document.getElementById(`input-lastname`);
+      const classEl = document.getElementById(`input-class`);
+      const modeEl = document.getElementById(`input-mode`);
+      const errEl = document.getElementById(`register-error`);
+
+      const firstName = firstEl ? firstEl.value.trim() : ``;
+      const lastName = lastEl ? lastEl.value.trim() : ``;
+      const studentClass = classEl ? classEl.value : `5e primaire`;
+      const mode = modeEl ? modeEl.value : `ordered`;
+
+      if (!firstName || !lastName) {
+        if (errEl) errEl.classList.add(`is-visible`);
+        if (!firstName && firstEl) firstEl.focus();
+        else if (lastEl) lastEl.focus();
+        return;
+      }
+      if (errEl) errEl.classList.remove(`is-visible`);
+
+      launchSession({
+        firstName: firstName,
+        lastName: lastName,
+        studentClass: studentClass,
+        mode: mode
+      });
+    }
+
+    function launchSession(playerInfo) {
+      let qList = QUESTIONS.slice();
+      if (playerInfo.mode === `shuffled`) {
+        for (let i = qList.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = qList[i];
+          qList[i] = qList[j];
+          qList[j] = tmp;
+        }
+      }
+
+      currentSession = {
+        player: playerInfo,
+        questions: qList,
+        index: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        answeredCurrent: false,
+        themeScores: {
+          relief: { correct: 0, total: 0 },
+          rivers: { correct: 0, total: 0 },
+          basins: { correct: 0, total: 0 },
+          botrange: { correct: 0, total: 0 }
+        },
+        answersLog: [],
+        orderItems: []
+      };
+
+      updateActivePlayerPill();
+      showGameScreen(`play`);
+      renderCurrentQuestion();
+    }
+
+    function updateActivePlayerPill() {
+      const pill = document.getElementById(`active-player-pill`);
+      const label = document.getElementById(`active-player-label`);
+      if (!pill || !label) return;
+      if (currentSession && currentSession.player) {
+        label.textContent = `${currentSession.player.firstName} ${currentSession.player.lastName} · ${currentSession.player.studentClass}`;
+        pill.style.display = `inline-flex`;
+      } else {
+        pill.style.display = `none`;
+      }
+    }
+
+    function showGameScreen(screenName) {
+      const reg = document.getElementById(`screen-register`);
+      const play = document.getElementById(`screen-play`);
+      const sum = document.getElementById(`screen-summary`);
+      if (reg) reg.style.display = screenName === `register` ? `grid` : `none`;
+      if (play) play.style.display = screenName === `play` ? `grid` : `none`;
+      if (sum) sum.style.display = screenName === `summary` ? `grid` : `none`;
+    }
+
+    function resetToRegistration() {
+      currentSession = null;
+      updateActivePlayerPill();
+      showGameScreen(`register`);
+      switchView(`game`);
+      const firstEl = document.getElementById(`input-firstname`);
+      if (firstEl) firstEl.focus();
+    }
+
+    function replaySamePlayer() {
+      if (!currentSession || !currentSession.player) {
+        resetToRegistration();
+        return;
+      }
+      launchSession(currentSession.player);
+    }
+
+    /* =========================================================================
+       QUESTION RENDERING & INTERACTIONS
+       ========================================================================= */
+    function renderCurrentQuestion() {
+      if (!currentSession) return;
+      const q = currentSession.questions[currentSession.index];
+      const total = currentSession.questions.length;
+      currentSession.answeredCurrent = false;
+
+      /* HUD */
+      const stepLabel = document.getElementById(`hud-step-label`);
+      const themeTag = document.getElementById(`hud-theme-tag`);
+      const fillEl = document.getElementById(`hud-progress-fill`);
+      const barEl = document.getElementById(`hud-progressbar`);
+      const scoreEl = document.getElementById(`hud-score-pill`);
+      const streakEl = document.getElementById(`hud-streak-pill`);
+
+      if (stepLabel) stepLabel.textContent = `Mission ${currentSession.index + 1} sur ${total}`;
+      if (themeTag) themeTag.textContent = THEMES[q.theme].label;
+      if (fillEl) fillEl.style.width = `${Math.round(((currentSession.index + 1) / total) * 100)}%`;
+      if (barEl) barEl.setAttribute(`aria-valuenow`, String(currentSession.index + 1));
+      if (scoreEl) scoreEl.textContent = `Score : ${currentSession.score} / ${currentSession.index}`;
+      if (streakEl) streakEl.textContent = `Série : ${currentSession.streak}`;
+
+      /* Prompt & Feedback reset */
+      const promptEl = document.getElementById(`q-prompt`);
+      const hintEl = document.getElementById(`q-hint`);
+      const areaEl = document.getElementById(`q-interaction-area`);
+      const fbEl = document.getElementById(`q-feedback`);
+      const layoutEl = document.getElementById(`question-layout`);
+      const visContainer = document.getElementById(`q-visual-container`);
+      const visSlot = document.getElementById(`q-visual-slot`);
+      const visLabel = document.getElementById(`q-visual-label`);
+      const visLegend = document.getElementById(`q-visual-legend`);
+      const nextBtn = document.getElementById(`btn-next-question`);
+
+      if (promptEl) promptEl.textContent = q.prompt;
+      if (hintEl) hintEl.textContent = q.hint;
+      if (fbEl) {
+        fbEl.className = `feedback-box`;
+      }
+      if (nextBtn) {
+        nextBtn.textContent = currentSession.index + 1 === total ? `Voir mon bilan final` : `Mission suivante`;
+      }
+
+      /* Visual map container */
+      if (q.type === `map-river` || q.type === `map-peak`) {
+        if (layoutEl) layoutEl.classList.add(`has-visual`);
+        if (visContainer) visContainer.style.display = `flex`;
+        if (q.type === `map-river`) {
+          if (visLabel) visLabel.textContent = `Clique sur un fleuve sur la carte`;
+          if (visSlot) {
+            visSlot.innerHTML = buildBelgiumSvg({
+              uid: `quiz`,
+              showZones: false,
+              showRivers: true,
+              showPeaks: false,
+              showCities: true,
+              riverMode: `quiz-river`
+            });
+          }
+          if (visLegend) {
+            visLegend.innerHTML = `
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-river-yser);"></span>Fleuve ouest (Nieuport)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-river-escaut);"></span>Fleuve central (Gand, Anvers)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-river-meuse);"></span>Fleuve est (Namur, Liège)</span>
+            `;
+          }
+        } else {
+          if (visLabel) visLabel.textContent = `Carte du relief : clique sur le numéro`;
+          if (visSlot) {
+            visSlot.innerHTML = buildBelgiumSvg({
+              uid: `quiz`,
+              showZones: true,
+              showRivers: false,
+              showPeaks: true,
+              showCities: false,
+              peakMode: `quiz-peak`
+            });
+          }
+          if (visLegend) {
+            visLegend.innerHTML = `
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-basse);"></span>Basse (0–50 m)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-moyenne);"></span>Moyenne (50–200 m)</span>
+              <span class="legend-chip"><span class="legend-dot" style="background: var(--map-haute);"></span>Haute (200–694 m)</span>
+            `;
+          }
+        }
+      } else {
+        if (layoutEl) layoutEl.classList.remove(`has-visual`);
+        if (visContainer) visContainer.style.display = `none`;
+      }
+
+      /* Render Interaction Widget */
+      if (!areaEl) return;
+
+      if (q.type === `choice`) {
+        const letters = [`A`, `B`, `C`, `D`];
+        areaEl.innerHTML = `<div class="choices-grid">` + q.options.map(function (opt, idx) {
+          return `
+            <button type="button" class="choice-btn" id="choice-${idx}" onclick="submitChoice(${idx})">
+              <span class="choice-letter">${letters[idx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join(``) + `</div>`;
+      } else if (q.type === `map-river`) {
+        areaEl.innerHTML = `
+          <div style="display: grid; gap: var(--space-sm);">
+            <p style="font-weight: 600;">Clique directement sur l’un des 3 tracés colorés de la carte à droite, ou choisis-le ici pour l’accessibilité au clavier :</p>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn btn-soft" onclick="selectRiverOnMap('yser')">L’Yser (côte ouest)</button>
+              <button type="button" class="btn btn-soft" onclick="selectRiverOnMap('escaut')">L’Escaut (centre)</button>
+              <button type="button" class="btn btn-soft" onclick="selectRiverOnMap('meuse')">La Meuse (est)</button>
+            </div>
+          </div>
+        `;
+      } else if (q.type === `map-peak`) {
+        areaEl.innerHTML = `
+          <div style="display: grid; gap: var(--space-sm);">
+            <p style="font-weight: 600;">Clique sur l’un des 7 repères numérotés sur la carte du relief (ou sélectionne son numéro ci-dessous) :</p>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              ${[`1`, `2`, `3`, `4`, `5`, `6`, `7`].map(function (n) {
+                return `<button type="button" class="btn btn-soft" onclick="selectPeakOnMap('${n}')">Repère n° ${n}</button>`;
+              }).join(``)}
+            </div>
+          </div>
+        `;
+      } else if (q.type === `match`) {
+        areaEl.innerHTML = `<div class="match-list">` + q.pairs.map(function (p, idx) {
+          return `
+            <div class="match-row">
+              <label for="match-select-${idx}" class="match-item-label">${escapeHtml(p.item)}</label>
+              <select id="match-select-${idx}">
+                <option value="">— Choisir une réponse —</option>
+                ${q.choices.map(function (c) {
+                  return `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+                }).join(``)}
+              </select>
+            </div>
+          `;
+        }).join(``) + `</div>
+        <div id="match-error" class="field-error" style="margin-top: var(--space-sm);">Complète toutes les associations avant de valider.</div>
+        <div style="margin-top: var(--space-md);">
+          <button type="button" id="btn-validate-match" class="btn btn-primary" onclick="submitMatch()">Valider mes associations</button>
+        </div>`;
+      } else if (q.type === `multi`) {
+        currentSession.multiSelected = [];
+        areaEl.innerHTML = `<div class="choices-grid">` + q.options.map(function (opt) {
+          return `
+            <button type="button" class="choice-btn" id="multi-${opt.id}" onclick="toggleMultiOption('${opt.id}')">
+              <span class="choice-letter">+</span>
+              <span>${escapeHtml(opt.label)}</span>
+            </button>
+          `;
+        }).join(``) + `</div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-md);">
+          <button type="button" id="btn-validate-multi" class="btn btn-primary" onclick="submitMulti()">Valider les 5 bassins</button>
+          <span id="multi-count-label" class="label-voice tabular">0 / 5 sélectionnés</span>
+        </div>`;
+      } else if (q.type === `order`) {
+        currentSession.orderItems = q.items.slice();
+        renderOrderList();
+      }
+    }
+
+    function renderOrderList() {
+      const areaEl = document.getElementById(`q-interaction-area`);
+      if (!areaEl || !currentSession) return;
+      const items = currentSession.orderItems;
+      areaEl.innerHTML = `<div class="match-list">` + items.map(function (item, idx) {
+        return `
+          <div class="order-item">
+            <span>${idx + 1}. ${escapeHtml(item.label)}</span>
+            <div class="order-actions">
+              <button type="button" class="mini-icon-btn" aria-label="Monter ${escapeHtml(item.label)}" onclick="moveOrderItem(${idx}, -1)" ${idx === 0 || currentSession.answeredCurrent ? `disabled` : ``}>↑</button>
+              <button type="button" class="mini-icon-btn" aria-label="Descendre ${escapeHtml(item.label)}" onclick="moveOrderItem(${idx}, 1)" ${idx === items.length - 1 || currentSession.answeredCurrent ? `disabled` : ``}>↓</button>
+            </div>
+          </div>
+        `;
+      }).join(``) + `</div>
+      <div style="margin-top: var(--space-md);">
+        <button type="button" id="btn-validate-order" class="btn btn-primary" onclick="submitOrder()" ${currentSession.answeredCurrent ? `disabled` : ``}>Valider mon classement</button>
+      </div>`;
+    }
+
+    function moveOrderItem(index, delta) {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const items = currentSession.orderItems;
+      const target = index + delta;
+      if (target < 0 || target >= items.length) return;
+      const tmp = items[index];
+      items[index] = items[target];
+      items[target] = tmp;
+      renderOrderList();
+    }
+
+    function toggleMultiOption(optId) {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const arr = currentSession.multiSelected;
+      const pos = arr.indexOf(optId);
+      if (pos >= 0) {
+        arr.splice(pos, 1);
+      } else {
+        arr.push(optId);
+      }
+      const btn = document.getElementById(`multi-` + optId);
+      if (btn) {
+        btn.classList.toggle(`is-selected`, pos < 0);
+        const letter = btn.querySelector(`.choice-letter`);
+        if (letter) letter.textContent = pos < 0 ? `✓` : `+`;
+      }
+      const countEl = document.getElementById(`multi-count-label`);
+      if (countEl) countEl.textContent = `${arr.length} / 5 sélectionnés`;
+    }
+
+    /* Submissions */
+    function submitChoice(chosenIdx) {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const q = currentSession.questions[currentSession.index];
+      const isCorrect = chosenIdx === q.answer;
+      q.options.forEach(function (_, idx) {
+        const btn = document.getElementById(`choice-` + idx);
+        if (!btn) return;
+        btn.disabled = true;
+        if (idx === q.answer) btn.classList.add(`is-correct`);
+        else if (idx === chosenIdx && !isCorrect) btn.classList.add(`is-wrong`);
+      });
+      recordAnswer(isCorrect, q.options[chosenIdx]);
+    }
+
+    function selectRiverOnMap(riverId) {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const q = currentSession.questions[currentSession.index];
+      if (q.type !== `map-river`) return;
+      const visSlot = document.getElementById(`q-visual-slot`);
+      if (visSlot) {
+        visSlot.innerHTML = buildBelgiumSvg({
+          uid: `quiz`,
+          showZones: false,
+          showRivers: true,
+          showPeaks: false,
+          showCities: true,
+          riverMode: `quiz-river`,
+          selectedRiver: riverId
+        });
+      }
+      const names = { yser: `L’Yser`, escaut: `L’Escaut`, meuse: `La Meuse` };
+      recordAnswer(riverId === q.targetRiver, names[riverId] || riverId);
+    }
+
+    function selectPeakOnMap(peakNum) {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const q = currentSession.questions[currentSession.index];
+      if (q.type !== `map-peak`) return;
+      const visSlot = document.getElementById(`q-visual-slot`);
+      if (visSlot) {
+        visSlot.innerHTML = buildBelgiumSvg({
+          uid: `quiz`,
+          showZones: true,
+          showRivers: false,
+          showPeaks: true,
+          showCities: false,
+          peakMode: `quiz-peak`,
+          selectedPeak: peakNum
+        });
+      }
+      recordAnswer(peakNum === q.targetPeak, `Repère n° ${peakNum}`);
+    }
+
+    function submitMatch() {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const q = currentSession.questions[currentSession.index];
+      const errEl = document.getElementById(`match-error`);
+      const picked = [];
+      let missing = false;
+      q.pairs.forEach(function (_, idx) {
+        const sel = document.getElementById(`match-select-` + idx);
+        const val = sel ? sel.value : ``;
+        if (!val) missing = true;
+        picked.push(val);
+      });
+      if (missing) {
+        if (errEl) errEl.classList.add(`is-visible`);
+        return;
+      }
+      if (errEl) errEl.classList.remove(`is-visible`);
+
+      let allRight = true;
+      q.pairs.forEach(function (p, idx) {
+        const sel = document.getElementById(`match-select-` + idx);
+        if (sel) sel.disabled = true;
+        if (picked[idx] !== p.target) allRight = false;
+      });
+      const btn = document.getElementById(`btn-validate-match`);
+      if (btn) btn.disabled = true;
+      recordAnswer(allRight, picked.join(` · `));
+    }
+
+    function submitMulti() {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const q = currentSession.questions[currentSession.index];
+      const selected = currentSession.multiSelected || [];
+      const correctIds = q.options.filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+      const isCorrect = selected.length === correctIds.length && correctIds.every(function (id) {
+        return selected.indexOf(id) >= 0;
+      });
+
+      q.options.forEach(function (opt) {
+        const btn = document.getElementById(`multi-` + opt.id);
+        if (!btn) return;
+        btn.disabled = true;
+        btn.classList.remove(`is-selected`);
+        if (opt.correct) btn.classList.add(`is-correct`);
+        else if (selected.indexOf(opt.id) >= 0) btn.classList.add(`is-wrong`);
+      });
+      const vBtn = document.getElementById(`btn-validate-multi`);
+      if (vBtn) vBtn.disabled = true;
+      recordAnswer(isCorrect, `${selected.length} bassin(s) sélectionné(s)`);
+    }
+
+    function submitOrder() {
+      if (!currentSession || currentSession.answeredCurrent) return;
+      const items = currentSession.orderItems;
+      const isCorrect = items.every(function (item, idx) { return item.rank === idx + 1; });
+      currentSession.answeredCurrent = true;
+      renderOrderList();
+      recordAnswer(isCorrect, items.map(function (i) { return i.label; }).join(` > `), true);
+    }
+
+    function recordAnswer(isCorrect, givenText, alreadyFlagged) {
+      if (!currentSession) return;
+      if (!alreadyFlagged && currentSession.answeredCurrent) return;
+      currentSession.answeredCurrent = true;
+
+      const q = currentSession.questions[currentSession.index];
+      currentSession.themeScores[q.theme].total += 1;
+      if (isCorrect) {
+        currentSession.score += 1;
+        currentSession.streak += 1;
+        if (currentSession.streak > currentSession.bestStreak) {
+          currentSession.bestStreak = currentSession.streak;
+        }
+        currentSession.themeScores[q.theme].correct += 1;
+      } else {
+        currentSession.streak = 0;
+      }
+
+      currentSession.answersLog.push({
+        id: q.id,
+        themeLabel: THEMES[q.theme].label,
+        prompt: q.prompt,
+        given: givenText,
+        correct: isCorrect,
+        explanation: q.explanation
+      });
+
+      /* Update HUD & show feedback */
+      const scoreEl = document.getElementById(`hud-score-pill`);
+      const streakEl = document.getElementById(`hud-streak-pill`);
+      if (scoreEl) scoreEl.textContent = `Score : ${currentSession.score} / ${currentSession.index + 1}`;
+      if (streakEl) streakEl.textContent = `Série : ${currentSession.streak}`;
+
+      const fbEl = document.getElementById(`q-feedback`);
+      const fbTitle = document.getElementById(`q-feedback-title`);
+      const fbText = document.getElementById(`q-feedback-text`);
+      if (fbEl && fbTitle && fbText) {
+        fbEl.className = `feedback-box is-visible ` + (isCorrect ? `is-good` : `is-bad`);
+        fbTitle.textContent = isCorrect ? `Exact ! Bien joué.` : `Pas tout à fait — voici le repère à retenir :`;
+        fbText.textContent = q.explanation;
+      }
+    }
+
+    async function goToNextQuestion() {
+      if (!currentSession) return;
+      currentSession.index += 1;
+      if (currentSession.index < currentSession.questions.length) {
+        renderCurrentQuestion();
+      } else {
+        await finishSession();
+      }
+    }
+
+    function computeBadge(score, total) {
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      if (pct >= 90) return `Maître des Hautes Fagnes`;
+      if (pct >= 70) return `Cartographe Confirmé`;
+      if (pct >= 50) return `Explorateur de la Meuse`;
+      return `Apprenti Géographe`;
+    }
+
+    async function finishSession() {
+      if (!currentSession) return;
+      const total = currentSession.questions.length;
+      const pct = Math.round((currentSession.score / total) * 100);
+      const badge = computeBadge(currentSession.score, total);
+
+      const attemptRecord = {
+        id: `att_` + Date.now() + `_` + Math.floor(Math.random() * 1000),
+        firstName: currentSession.player.firstName,
+        lastName: currentSession.player.lastName,
+        studentClass: currentSession.player.studentClass,
+        timestamp: Date.now(),
+        score: currentSession.score,
+        total: total,
+        percent: pct,
+        bestStreak: currentSession.bestStreak,
+        badge: badge,
+        themeScores: currentSession.themeScores,
+        answersLog: currentSession.answersLog
+      };
+
+      appState.attempts.unshift(attemptRecord);
+      await persistState();
+
+      /* Render Summary Screen */
+      const headEl = document.getElementById(`summary-heading`);
+      const subEl = document.getElementById(`summary-subtext`);
+      const badgeEl = document.getElementById(`summary-badge`);
+      const scoreEl = document.getElementById(`summary-score`);
+      const pctEl = document.getElementById(`summary-percent`);
+      const streakEl = document.getElementById(`summary-streak`);
+      const barsEl = document.getElementById(`summary-themes-bars`);
+      const reviewEl = document.getElementById(`summary-review-list`);
+
+      if (headEl) headEl.textContent = `Bravo ${attemptRecord.firstName} ${attemptRecord.lastName} !`;
+      if (subEl) subEl.textContent = `Ton résultat (${attemptRecord.studentClass}) a été enregistré dans le tableau de bord Enseignant / Parent.`;
+      if (badgeEl) badgeEl.textContent = badge;
+      if (scoreEl) scoreEl.textContent = `${attemptRecord.score} / ${attemptRecord.total}`;
+      if (pctEl) pctEl.textContent = `${attemptRecord.percent} %`;
+      if (streakEl) streakEl.textContent = String(attemptRecord.bestStreak);
+
+      if (barsEl) {
+        barsEl.innerHTML = Object.keys(THEMES).map(function (key) {
+          const ts = attemptRecord.themeScores[key];
+          const tPct = ts.total > 0 ? Math.round((ts.correct / ts.total) * 100) : 0;
+          return `
+            <div class="lollipop-row">
+              <strong>${escapeHtml(THEMES[key].label)}</strong>
+              <div class="lollipop-track">
+                <div class="lollipop-fill" style="width: ${tPct}%;"></div>
+              </div>
+              <span class="tabular" style="font-weight: 800;">${ts.correct} / ${ts.total} (${tPct} %)</span>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      if (reviewEl) {
+        reviewEl.innerHTML = attemptRecord.answersLog.map(function (a, i) {
+          const tagCls = a.correct ? `tag tag-positive` : `tag tag-warning`;
+          const status = a.correct ? `Réussi` : `À revoir`;
+          return `
+            <div class="detail-answer-chip">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs);">
+                <span class="label-voice">Mission ${i + 1} · ${escapeHtml(a.themeLabel)}</span>
+                <span class="${tagCls}">${status}</span>
+              </div>
+              <strong>${escapeHtml(a.prompt)}</strong>
+              <span style="color: var(--on-surface-variant);">Ta réponse : ${escapeHtml(a.given)}</span>
+              <span>${escapeHtml(a.explanation)}</span>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      showGameScreen(`summary`);
+      renderDashboard();
+    }
+
+    /* =========================================================================
+       TEACHER / PARENT DASHBOARD
+       ========================================================================= */
+    function getFilteredAttempts() {
+      const searchEl = document.getElementById(`dash-search`);
+      const classEl = document.getElementById(`dash-filter-class`);
+      const sortEl = document.getElementById(`dash-sort`);
+
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const cls = classEl ? classEl.value : `all`;
+      const sort = sortEl ? sortEl.value : `date-desc`;
+
+      let list = appState.attempts.filter(function (a) {
+        const fullName = (a.firstName + ` ` + a.lastName).toLowerCase();
+        const matchesQuery = !query || fullName.indexOf(query) >= 0 || a.studentClass.toLowerCase().indexOf(query) >= 0;
+        const matchesClass = cls === `all` || a.studentClass === cls;
+        return matchesQuery && matchesClass;
+      });
+
+      list.sort(function (a, b) {
+        if (sort === `score-desc`) return b.score - a.score || b.timestamp - a.timestamp;
+        if (sort === `score-asc`) return a.score - b.score || b.timestamp - a.timestamp;
+        if (sort === `name-asc`) return (a.lastName + a.firstName).localeCompare(b.lastName + b.firstName, `fr`);
+        return b.timestamp - a.timestamp;
+      });
+
+      return list;
+    }
+
+    function renderDashboard() {
+      const all = appState.attempts;
+      const filtered = getFilteredAttempts();
+
+      const kpiTotal = document.getElementById(`dash-kpi-total`);
+      const kpiStudents = document.getElementById(`dash-kpi-students`);
+      const kpiAvg = document.getElementById(`dash-kpi-avg`);
+      const kpiBest = document.getElementById(`dash-kpi-best`);
+      const kpiBestName = document.getElementById(`dash-kpi-best-name`);
+
+      const uniqueNames = {};
+      let sumScores = 0;
+      let best = null;
+      all.forEach(function (a) {
+        uniqueNames[(a.firstName + `|` + a.lastName).toLowerCase()] = true;
+        sumScores += a.score;
+        if (!best || a.score > best.score) best = a;
+      });
+
+      if (kpiTotal) kpiTotal.textContent = String(all.length);
+      if (kpiStudents) kpiStudents.textContent = String(Object.keys(uniqueNames).length);
+      if (kpiAvg) kpiAvg.textContent = all.length > 0 ? `${(sumScores / all.length).toFixed(1)} / 12` : `—`;
+      if (kpiBest) kpiBest.textContent = best ? `${best.score} / ${best.total}` : `—`;
+      if (kpiBestName) kpiBestName.textContent = best ? `${best.firstName} ${best.lastName}` : `Aucun joueur`;
+
+      const exportBtn = document.getElementById(`btn-export-csv`);
+      const clearBtn = document.getElementById(`btn-clear-all`);
+      if (exportBtn) exportBtn.disabled = filtered.length === 0;
+      if (clearBtn) clearBtn.disabled = all.length === 0;
+
+      const themesCard = document.getElementById(`dash-themes-card`);
+      const themesBars = document.getElementById(`dash-themes-bars`);
+      const emptyEl = document.getElementById(`dash-empty`);
+      const tableWrap = document.getElementById(`dash-table-wrap`);
+      const tbody = document.getElementById(`dash-table-body`);
+
+      if (all.length === 0) {
+        if (themesCard) themesCard.style.display = `none`;
+        if (emptyEl) emptyEl.style.display = `flex`;
+        if (tableWrap) tableWrap.style.display = `none`;
+        return;
+      }
+
+      if (emptyEl) emptyEl.style.display = filtered.length === 0 ? `flex` : `none`;
+      if (tableWrap) tableWrap.style.display = filtered.length > 0 ? `block` : `none`;
+      if (themesCard) themesCard.style.display = filtered.length > 0 ? `block` : `none`;
+
+      /* Theme aggregate lollipop chart */
+      if (themesBars && filtered.length > 0) {
+        themesBars.innerHTML = Object.keys(THEMES).map(function (key) {
+          let c = 0;
+          let t = 0;
+          filtered.forEach(function (a) {
+            if (a.themeScores && a.themeScores[key]) {
+              c += a.themeScores[key].correct;
+              t += a.themeScores[key].total;
+            }
+          });
+          const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+          return `
+            <div class="lollipop-row">
+              <strong>${escapeHtml(THEMES[key].label)}</strong>
+              <div class="lollipop-track">
+                <div class="lollipop-fill" style="width: ${pct}%;"></div>
+              </div>
+              <span class="tabular" style="font-weight: 800;">${pct} % (${c}/${t})</span>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      /* Table rows */
+      if (tbody) {
+        tbody.innerHTML = filtered.map(function (a) {
+          const dt = new Date(a.timestamp);
+          const dateStr = dt.toLocaleDateString(`fr-BE`, { day: `2-digit`, month: `2-digit`, year: `numeric` }) +
+            ` ` + dt.toLocaleTimeString(`fr-BE`, { hour: `2-digit`, minute: `2-digit` });
+          const r = a.themeScores.relief;
+          const f = a.themeScores.rivers;
+          const b = a.themeScores.basins;
+          const s = a.themeScores.botrange;
+          const isOpen = expandedAttemptId === a.id;
+
+          let rowsHtml = `
+            <tr>
+              <td><strong>${escapeHtml(a.firstName)} ${escapeHtml(a.lastName)}</strong></td>
+              <td>${escapeHtml(a.studentClass)}</td>
+              <td class="tabular" style="white-space: nowrap;">${escapeHtml(dateStr)}</td>
+              <td class="tabular"><strong>${a.score}/${a.total}</strong> (${a.percent} %)</td>
+              <td class="tabular">${r.correct}/${r.total}</td>
+              <td class="tabular">${f.correct}/${f.total}</td>
+              <td class="tabular">${b.correct}/${b.total}</td>
+              <td class="tabular">${s.correct}/${s.total}</td>
+              <td><span class="badge">${escapeHtml(a.badge)}</span></td>
+              <td style="white-space: nowrap; display: flex; gap: var(--space-xs);">
+                <button type="button" class="btn btn-soft" style="min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: 0.82rem;" onclick="toggleAttemptDetail('${a.id}')">${isOpen ? `Masquer` : `Détail`}</button>
+                <button type="button" class="btn btn-ghost" style="min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: 0.82rem;" onclick="deleteAttempt('${a.id}', this)">Supprimer</button>
+              </td>
+            </tr>
+          `;
+
+          if (isOpen && Array.isArray(a.answersLog)) {
+            rowsHtml += `
+              <tr class="detail-row">
+                <td colspan="10">
+                  <div class="detail-answers-grid">
+                    ${a.answersLog.map(function (ans, idx) {
+                      const clsTag = ans.correct ? `tag tag-positive` : `tag tag-warning`;
+                      return `
+                        <div class="detail-answer-chip">
+                          <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="label-voice">M${idx + 1} · ${escapeHtml(ans.themeLabel)}</span>
+                            <span class="${clsTag}">${ans.correct ? `OK` : `Erreur`}</span>
+                          </div>
+                          <strong>${escapeHtml(ans.prompt)}</strong>
+                          <span style="color: var(--on-surface-variant);">Réponse : ${escapeHtml(ans.given)}</span>
+                        </div>
+                      `;
+                    }).join(``)}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          return rowsHtml;
+        }).join(``);
+      }
+    }
+
+    function toggleAttemptDetail(attemptId) {
+      expandedAttemptId = expandedAttemptId === attemptId ? null : attemptId;
+      renderDashboard();
+    }
+
+    async function deleteAttempt(attemptId, btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer ?`;
+        btn.classList.add(`btn-danger-armed`);
+        return;
+      }
+      appState.attempts = appState.attempts.filter(function (a) { return a.id !== attemptId; });
+      if (expandedAttemptId === attemptId) expandedAttemptId = null;
+      await persistState();
+      renderDashboard();
+    }
+
+    async function handleClearAllClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Cliquer pour confirmer`;
+        btn.classList.add(`btn-danger-armed`);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Tout effacer`;
+      btn.classList.remove(`btn-danger-armed`);
+      appState.attempts = [];
+      expandedAttemptId = null;
+      await persistState();
+      renderDashboard();
+    }
+
+    function exportResultsCsv() {
+      const rows = getFilteredAttempts();
+      if (rows.length === 0) return;
+      const header = [`Prenom`, `Nom`, `Classe`, `Date`, `Score`, `Total`, `Pourcentage`, `Relief`, `Fleuves`, `Bassins`, `Botrange`, `Badge`];
+      const lines = [header.join(`;`)];
+      rows.forEach(function (a) {
+        const dt = new Date(a.timestamp).toISOString();
+        const cols = [
+          a.firstName,
+          a.lastName,
+          a.studentClass,
+          dt,
+          a.score,
+          a.total,
+          a.percent + `%`,
+          a.themeScores.relief.correct + `/` + a.themeScores.relief.total,
+          a.themeScores.rivers.correct + `/` + a.themeScores.rivers.total,
+          a.themeScores.basins.correct + `/` + a.themeScores.basins.total,
+          a.themeScores.botrange.correct + `/` + a.themeScores.botrange.total,
+          a.badge
+        ].map(function (val) {
+          return `"` + String(val).replace(/"/g, `""`) + `"`;
+        });
+        lines.push(cols.join(`;`));
+      });
+      const csvContent = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `resultats-belgique-physique.csv`
+        });
+      }
+    }
+
+    /* =========================================================================
+       HELPERS
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
